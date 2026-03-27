@@ -50,6 +50,20 @@ import { ircSetupAdapter } from "./setup-core.js";
 import { ircSetupWizard } from "./setup-surface.js";
 import type { CoreConfig, IrcProbe } from "./types.js";
 
+const ircChannelDeps = {
+  monitorIrcProvider,
+};
+
+export const __testing = {
+  setDepsForTest(
+    overrides: Partial<{
+      monitorIrcProvider: typeof monitorIrcProvider;
+    }> | null,
+  ) {
+    ircChannelDeps.monitorIrcProvider = overrides?.monitorIrcProvider ?? monitorIrcProvider;
+  },
+};
+
 const meta = getChatChannelMeta("irc");
 
 function normalizePairingTarget(raw: string): string {
@@ -301,7 +315,7 @@ export const ircPlugin: ChannelPlugin<ResolvedIrcAccount, IrcProbe> = createChat
         await runStoppablePassiveMonitor({
           abortSignal: ctx.abortSignal,
           start: async () =>
-            await monitorIrcProvider({
+            await ircChannelDeps.monitorIrcProvider({
               accountId: account.accountId,
               config: ctx.cfg as CoreConfig,
               runtime: ctx.runtime,

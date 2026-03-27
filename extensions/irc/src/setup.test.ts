@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPluginSetupWizardAdapter,
   createTestWizardPrompter,
@@ -12,7 +12,7 @@ import {
   waitForStartedMocks,
 } from "../../../test/helpers/extensions/start-account-lifecycle.js";
 import type { ResolvedIrcAccount } from "./accounts.js";
-import { ircPlugin } from "./channel.js";
+import { __testing as ircChannelTesting, ircPlugin } from "./channel.js";
 import {
   ircSetupAdapter,
   parsePort,
@@ -27,14 +27,6 @@ import type { CoreConfig } from "./types.js";
 const hoisted = vi.hoisted(() => ({
   monitorIrcProvider: vi.fn(),
 }));
-
-vi.mock("./monitor.js", async () => {
-  const actual = await vi.importActual<typeof import("./monitor.js")>("./monitor.js");
-  return {
-    ...actual,
-    monitorIrcProvider: hoisted.monitorIrcProvider,
-  };
-});
 
 const ircConfigureAdapter = createPluginSetupWizardAdapter(ircPlugin);
 
@@ -57,8 +49,15 @@ function buildAccount(): ResolvedIrcAccount {
 }
 
 describe("irc setup", () => {
+  beforeEach(() => {
+    ircChannelTesting.setDepsForTest({
+      monitorIrcProvider: hoisted.monitorIrcProvider,
+    });
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
+    ircChannelTesting.setDepsForTest(null);
   });
 
   it("parses valid ports and falls back for invalid values", () => {
